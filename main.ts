@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const text =
@@ -12,4 +12,12 @@ const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 if (!existsSync(outputDir)) {
   mkdirSync(outputDir, { recursive: true });
 }
-writeFileSync(join(outputDir, "entry.txt"), text + "\n", "utf8");
+const entryPath = join(outputDir, "entry.txt");
+writeFileSync(entryPath, text + "\n", "utf8");
+
+const readBack = readFileSync(entryPath, "utf8");
+if (readBack !== text + "\n" || text.length > 300) {
+  throw new Error(
+    `read-back verification failed: expected ${text.length} chars plus trailing newline, got ${readBack.length} chars`,
+  );
+}
